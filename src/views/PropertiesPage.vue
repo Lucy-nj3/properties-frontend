@@ -130,8 +130,32 @@ onMounted(loadProperties)
       </v-col>
     </v-row>
 
-    <div v-else-if="!error" class="text-center pa-8">
-      {{ properties.length ? 'No properties match your search.' : 'No properties are available yet.' }}
-    </div>
+    <v-card
+      v-else-if="!error && !properties.length"
+      class="mx-auto my-8 pa-6 pa-md-10 text-center"
+      max-width="760"
+      rounded="xl"
+      variant="tonal"
+    >
+      <v-avatar color="primary" size="72" class="mb-4">
+        <v-icon size="36">mdi-home-search-outline</v-icon>
+      </v-avatar>
+      <h2 class="text-h5 font-weight-bold">No published properties yet</h2>
+      <p class="text-body-1 text-medium-emphasis mt-3">
+        Properties appear here after an owner is verified, starts a subscription, and publishes a listing.
+      </p>
+      <v-btn class="mt-5" color="primary" to="/owner-registration">
+        Register as an owner
+      </v-btn>
+    </v-card>
+
+    <v-alert
+      v-else-if="!error"
+      class="mt-4"
+      type="info"
+      variant="tonal"
+    >
+      No properties match your search. Try a different name, location, or listing type.
+    </v-alert>
   </v-container>
 </template>

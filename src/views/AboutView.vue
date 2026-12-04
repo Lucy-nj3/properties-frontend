@@ -13,13 +13,13 @@ function addLandlordAccount() {
   <v-container fluid class="pa-0">
 
     <!-- Hero Section -->
-    <v-img
-      src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9"
-      height="350"
-      cover
-      class="d-flex align-center"
-    >
-      <div class="text-center text-white w-100 pa-5">
+    <div class="about-hero">
+      <v-img
+        src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9"
+        height="350"
+        cover
+      />
+      <div class="about-hero__content text-center text-white pa-5">
         <h1 class="text-h3 font-weight-bold">
           About HavenFinds
         </h1>
@@ -28,7 +28,7 @@ function addLandlordAccount() {
           Find a place you'll call home.
         </p>
       </div>
-    </v-img>
+    </div>
 
     <!-- About Section -->
     <v-container class="py-10">
@@ -163,3 +163,18 @@ function addLandlordAccount() {
 
   </v-container>
 </template>
+
+<style scoped>
+.about-hero {
+  position: relative;
+}
+
+.about-hero__content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+</style>
