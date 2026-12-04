@@ -15,6 +15,7 @@ const isAuthenticated = Boolean(localStorage.getItem('authToken'))
           <RouterLink to="/">Home</RouterLink>
           <RouterLink to="/about">About</RouterLink>
           <RouterLink to="/properties">Properties</RouterLink>
+          <RouterLink to="/owner-registration">Owner registration</RouterLink>
           <RouterLink v-if="isAuthenticated" to="/landlord">Manage properties</RouterLink>
           <RouterLink v-else to="/login" class="login-link">Login</RouterLink>
         </nav>

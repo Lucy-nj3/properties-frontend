@@ -66,7 +66,6 @@ const router = createRouter({
       path: '/owner-registration',
       name: 'ownerRegistration',
       component: OwnerRegistration,
-      meta: { requiresAuth: true },
     },
 
     {
