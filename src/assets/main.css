@@ -1,0 +1,43 @@
+
+@import './base.css';
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  display: block;
+}
+
+#app {
+  width: 100%;
+  min-height: 100vh;
+  max-width: none;
+  font-weight: normal;
+}
+
+.v-application {
+  width: 100%;
+  min-height: 100vh;
+}
+
+.v-application__wrap {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+}
+
+a {
+  text-decoration: none;
+}
