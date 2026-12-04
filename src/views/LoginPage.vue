@@ -79,7 +79,7 @@ async function login() {
       TokenService.setToken(token)
       TokenService.setUser(userData)
       TokenService.setAbilities(userAbilities)
-      window.location.href = '/welcome'
+      window.location.href = '/landlord'
     } else {
       showError('Invalid response format from server')
     }

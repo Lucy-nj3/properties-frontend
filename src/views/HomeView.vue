@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 
 const inputValue = ref('')
+const isAuthenticated = Boolean(localStorage.getItem('authToken'))
 </script>
 
 <template>
@@ -21,6 +22,9 @@ const inputValue = ref('')
                                 <div>
                                    <v-btn color="primary" size="large" rounded="pill" class="mr-3" to="/properties">Buy Now</v-btn>
                                    <v-btn color="white" variant="outlined" size="large" rounded="pill" to="/properties">Explore Properties</v-btn>
+                                   <v-btn color="white" size="large" rounded="pill" class="ml-3" :to="isAuthenticated ? '/landlord' : '/login'">
+                                       {{ isAuthenticated ? 'Manage Properties' : 'Login' }}
+                                   </v-btn>
                                 </div>
                             </div>
                         </v-carousel-item>

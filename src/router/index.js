@@ -2,6 +2,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import LoginPage from '../views/LoginPage.vue'
 import SignUp from '../views/Signup.vue'
+import HomeView from '../views/HomeView.vue'
 import WelcomePage from '../views/WelcomePage.vue'
 import PropertiesPage from '../views/PropertiesPage.vue'
 import AboutView from '../views/AboutView.vue'
@@ -18,11 +19,7 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      redirect: () => {
-        return TokenService.isAuthenticated()
-          ? '/properties'
-          : '/login'
-      },
+      component: HomeView,
     },
 
     {
@@ -101,7 +98,7 @@ router.beforeEach((to) => {
 
   // Prevent logged-in users from returning to login/register
   if (to.meta.guestOnly && loggedIn) {
-    return '/properties'
+    return '/landlord'
   }
 
   return true

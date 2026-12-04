@@ -1,6 +1,8 @@
 
 <script setup>
 import { RouterView, RouterLink } from 'vue-router'
+
+const isAuthenticated = Boolean(localStorage.getItem('authToken'))
 </script>
 
 <template>
@@ -13,8 +15,8 @@ import { RouterView, RouterLink } from 'vue-router'
           <RouterLink to="/">Home</RouterLink>
           <RouterLink to="/about">About</RouterLink>
           <RouterLink to="/properties">Properties</RouterLink>
-          <RouterLink to="/locations">Locations</RouterLink>
-          <RouterLink to="/plots">Plots</RouterLink>
+          <RouterLink v-if="isAuthenticated" to="/landlord">Manage properties</RouterLink>
+          <RouterLink v-else to="/login" class="login-link">Login</RouterLink>
         </nav>
       </header>
 
@@ -60,6 +62,12 @@ nav {
 nav a {
   color: white;
   text-decoration: none;
+}
+
+.login-link {
+  border: 1px solid white;
+  border-radius: 20px;
+  padding: 8px 18px;
 }
 
 main {
