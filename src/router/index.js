@@ -59,7 +59,7 @@ const router = createRouter({
       path: '/landlord',
       name: 'LandlordDashboard',
       component: LandlordDashboard,
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, ownerOnly: true },
     },
 
     {
@@ -95,9 +95,13 @@ router.beforeEach((to) => {
     }
   }
 
+  if (to.meta.ownerOnly && !TokenService.hasRole('owner')) {
+    return '/properties'
+  }
+
   // Prevent logged-in users from returning to login/register
   if (to.meta.guestOnly && loggedIn) {
-    return '/landlord'
+    return TokenService.hasRole('owner') ? '/landlord' : '/properties'
   }
 
   return true

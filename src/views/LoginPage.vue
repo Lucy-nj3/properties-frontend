@@ -79,7 +79,22 @@ async function login() {
       TokenService.setToken(token)
       TokenService.setUser(userData)
       TokenService.setAbilities(userAbilities)
-      window.location.href = '/landlord'
+      const ownerDestination = userData.roles?.includes('owner') ? '/landlord' : '/properties'
+      let destination = ownerDestination
+      const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
+
+      if (redirect) {
+        try {
+          const target = new URL(redirect, window.location.origin)
+          if (target.origin === window.location.origin) {
+            destination = `${target.pathname}${target.search}${target.hash}`
+          }
+        } catch {
+          destination = ownerDestination
+        }
+      }
+
+      window.location.href = destination
     } else {
       showError('Invalid response format from server')
     }

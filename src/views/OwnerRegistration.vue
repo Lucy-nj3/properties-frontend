@@ -1,95 +1,180 @@
 <script setup>
 import { reactive, ref } from 'vue'
 import api from '@/services/api'
+import TokenService from '@/services/tokenService'
 
 const loading = ref(false)
 const error = ref('')
-const submitted = ref(false)
-const files = ref([])
-const form = reactive({
+const accountCreated = ref(false)
+const documentsSubmitted = ref(false)
+const registration = reactive({
   name: '',
   email: '',
-  phone: '',
+  phone_number: '',
+  address: '',
   password: '',
   password_confirmation: '',
 })
+const proof = reactive({
+  title_deed_number: '',
+  property_location: '',
+  document: null,
+})
 
-async function submit() {
+async function createOwnerAccount() {
   error.value = ''
 
-  if (!files.value.length) {
-    error.value = 'Upload at least one proof-of-ownership document.'
-    return
-  }
-
-  if (form.password !== form.password_confirmation) {
+  if (registration.password !== registration.password_confirmation) {
     error.value = 'Passwords do not match.'
     return
   }
 
   loading.value = true
   try {
-    const data = new FormData()
-    Object.entries(form).forEach(([k, v]) => data.append(k, v))
-    data.append('role', 'landlord')
-    ;(Array.isArray(files.value) ? files.value : [files.value])
-      .filter(Boolean)
-      .forEach((f) => data.append('documents[]', f))
-
-    await api.post('/landlords/register', data, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+    const response = await api.post('/auth/register', {
+      ...registration,
+      role: 'owner',
     })
-    submitted.value = true
-  } catch (e) {
-    error.value = e.response?.data?.message || 'Unable to submit your owner registration.'
+    const { token, user } = response.data
+
+    if (!token || !user) {
+      throw new Error('The server did not return the new account credentials.')
+    }
+
+    TokenService.setToken(token)
+    TokenService.setUser(user)
+    TokenService.setAbilities([])
+    accountCreated.value = true
+  } catch (requestError) {
+    error.value =
+      requestError.response?.data?.message ||
+      requestError.message ||
+      'Unable to create your owner account.'
   } finally {
     loading.value = false
   }
 }
+
+async function submitProof() {
+  error.value = ''
+
+  if (!proof.title_deed_number.trim() || !proof.property_location.trim() || !proof.document) {
+    error.value = 'Complete the ownership details and select a document.'
+    return
+  }
+
+  if (proof.document.size > 10 * 1024 * 1024) {
+    error.value = 'The document must be 10 MB or smaller.'
+    return
+  }
+
+  loading.value = true
+  try {
+    const data = new FormData()
+    data.append('title_deed_number', proof.title_deed_number)
+    data.append('property_location', proof.property_location)
+    data.append('document', proof.document)
+    await api.post('/owner/verification-documents', data, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    documentsSubmitted.value = true
+  } catch (requestError) {
+    error.value =
+      requestError.response?.data?.message ||
+      requestError.message ||
+      'Unable to submit your ownership document.'
+  } finally {
+    loading.value = false
+  }
+}
+
+function openDashboard() {
+  window.location.href = '/landlord'
+}
 </script>
 
 <template>
-<v-container class="d-flex align-center justify-center" style="min-height: 70vh">
-  <v-card class="pa-8 w-100" max-width="700" rounded="lg">
-      <template v-if="submitted">
-        <h2 class="text-h5 font-weight-bold mb-4">Registration submitted</h2>
+  <v-container class="d-flex align-center justify-center py-8" style="min-height: 70vh">
+    <v-card class="pa-6 pa-md-8 w-100" max-width="700" rounded="lg">
+      <template v-if="documentsSubmitted">
+        <h1 class="text-h5 font-weight-bold mb-4">Owner registration submitted</h1>
         <v-alert type="success" variant="tonal" class="mb-4">
-          Your proof-of-ownership documents have been submitted for review. Once your account is approved, log in to add and manage your properties.
+          Your ownership document is awaiting review. You can manage draft properties now; publishing is enabled after verification and an active subscription.
         </v-alert>
-        <v-btn color="primary" to="/login">Go to login</v-btn>
+        <v-btn color="primary" @click="openDashboard">Go to landlord dashboard</v-btn>
+      </template>
+
+      <template v-else-if="accountCreated">
+        <h1 class="text-h5 font-weight-bold mb-2">Submit proof of ownership</h1>
+        <p class="text-medium-emphasis mb-4">
+          Upload a title deed or another ownership document for review. PDF, JPG and PNG files up to 10 MB are accepted.
+        </p>
+
+        <v-form @submit.prevent="submitProof">
+          <v-text-field
+            v-model="proof.title_deed_number"
+            label="Title deed number"
+            required
+          />
+          <v-text-field
+            v-model="proof.property_location"
+            label="Property location"
+            required
+          />
+          <v-file-input
+            v-model="proof.document"
+            label="Proof-of-ownership document"
+            accept=".pdf,.jpg,.jpeg,.png"
+            prepend-icon="mdi-file-document-outline"
+            required
+          />
+          <v-alert v-if="error" type="error" variant="tonal" class="mb-4">
+            {{ error }}
+          </v-alert>
+          <v-btn type="submit" color="primary" size="large" block :loading="loading">
+            Submit for verification
+          </v-btn>
+        </v-form>
       </template>
 
       <template v-else>
-        <h2 class="text-h5 font-weight-bold mb-2">Register as a property owner</h2>
+        <h1 class="text-h5 font-weight-bold mb-2">Register as a property owner</h1>
         <p class="text-medium-emphasis mb-4">
-          Provide your details and ownership documents for verification.
+          Create an owner account, then submit proof of ownership for verification.
         </p>
-        <v-form @submit.prevent="submit">
-          <v-text-field v-model="form.name" label="Full name" required />
-          <v-text-field v-model="form.email" label="Email" type="email" required />
-          <v-text-field v-model="form.phone" label="Phone" required />
-          <v-text-field v-model="form.password" label="Password" type="password" required />
+
+        <v-form @submit.prevent="createOwnerAccount">
+          <v-text-field v-model="registration.name" label="Full name" required />
           <v-text-field
-            v-model="form.password_confirmation"
+            v-model="registration.email"
+            label="Email"
+            type="email"
+            required
+          />
+          <v-text-field
+            v-model="registration.phone_number"
+            label="Phone number"
+            type="tel"
+            required
+          />
+          <v-text-field v-model="registration.address" label="Address" />
+          <v-text-field
+            v-model="registration.password"
+            label="Password"
+            type="password"
+            required
+          />
+          <v-text-field
+            v-model="registration.password_confirmation"
             label="Confirm password"
             type="password"
             required
           />
-          <v-file-input
-            v-model="files"
-            label="Proof of ownership (required)"
-            accept=".pdf,image/*"
-            multiple
-            prepend-icon="mdi-file-document-outline"
-            hint="Upload a title deed or other ownership document."
-            persistent-hint
-            required
-          />
-
-          <v-alert v-if="error" type="error" class="mb-4">{{ error }}</v-alert>
-
+          <v-alert v-if="error" type="error" variant="tonal" class="mb-4">
+            {{ error }}
+          </v-alert>
           <v-btn type="submit" color="primary" size="large" block :loading="loading">
-            Submit for verification
+            Create owner account
           </v-btn>
         </v-form>
       </template>
