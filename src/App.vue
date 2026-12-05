@@ -26,7 +26,15 @@ const isOwner = currentUser?.roles?.includes('owner') || false
           <RouterLink to="/properties">Properties</RouterLink>
           <RouterLink to="/owner-registration">Owner registration</RouterLink>
           <RouterLink v-if="isOwner" to="/landlord">Manage properties</RouterLink>
-          <RouterLink v-else-if="!isAuthenticated" to="/login" class="login-link">Login</RouterLink>
+          <v-btn
+            v-else-if="!isAuthenticated"
+            to="/login"
+            color="white"
+            variant="outlined"
+            rounded="pill"
+          >
+            Login
+          </v-btn>
         </nav>
       </header>
 
@@ -72,12 +80,6 @@ nav {
 nav a {
   color: white;
   text-decoration: none;
-}
-
-.login-link {
-  border: 1px solid white;
-  border-radius: 20px;
-  padding: 8px 18px;
 }
 
 main {
