@@ -1,17 +1,36 @@
 
 <script setup>
-import { RouterView, RouterLink } from 'vue-router'
+import { ref, watch } from 'vue'
+import { RouterView, RouterLink, useRoute, useRouter } from 'vue-router'
+import api from '@/services/api'
+import TokenService from '@/services/tokenService'
 
-const isAuthenticated = Boolean(localStorage.getItem('authToken'))
-let currentUser = null
+const route = useRoute()
+const router = useRouter()
+const isAuthenticated = ref(TokenService.isAuthenticated())
+const isOwner = ref(TokenService.hasRole('owner'))
+const logoutError = ref('')
 
-try {
-  currentUser = JSON.parse(localStorage.getItem('user') || 'null')
-} catch {
-  currentUser = null
+function refreshAuthentication() {
+  isAuthenticated.value = TokenService.isAuthenticated()
+  isOwner.value = TokenService.hasRole('owner')
 }
 
-const isOwner = currentUser?.roles?.includes('owner') || false
+watch(() => route.fullPath, refreshAuthentication)
+
+async function logout() {
+  logoutError.value = ''
+
+  try {
+    await api.post('/logout')
+  } catch {
+    logoutError.value = 'Signed out on this device, but the server could not confirm logout.'
+  } finally {
+    TokenService.removeToken()
+    refreshAuthentication()
+    await router.push('/')
+  }
+}
 </script>
 
 <template>
@@ -27,7 +46,16 @@ const isOwner = currentUser?.roles?.includes('owner') || false
           <RouterLink to="/owner-registration">Owner registration</RouterLink>
           <RouterLink v-if="isOwner" to="/landlord">Manage properties</RouterLink>
           <v-btn
-            v-else-if="!isAuthenticated"
+            v-if="isAuthenticated"
+            color="white"
+            variant="outlined"
+            rounded="pill"
+            @click="logout"
+          >
+            Logout
+          </v-btn>
+          <v-btn
+            v-else
             to="/login"
             color="white"
             variant="outlined"
@@ -39,6 +67,9 @@ const isOwner = currentUser?.roles?.includes('owner') || false
       </header>
 
       <v-main>
+        <v-alert v-if="logoutError" type="warning" variant="tonal" class="ma-4">
+          {{ logoutError }}
+        </v-alert>
         <RouterView />
       </v-main>
 
