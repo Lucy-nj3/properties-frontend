@@ -2,6 +2,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import LoginPage from '../views/LoginPage.vue'
 import SignUp from '../views/Signup.vue'
+import HomeView from '../views/HomeView.vue'
 import WelcomePage from '../views/WelcomePage.vue'
 import PropertiesPage from '../views/PropertiesPage.vue'
 import AboutView from '../views/AboutView.vue'
@@ -18,11 +19,7 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      redirect: () => {
-        return TokenService.isAuthenticated()
-          ? '/properties'
-          : '/login'
-      },
+      component: HomeView,
     },
 
     {
@@ -62,14 +59,13 @@ const router = createRouter({
       path: '/landlord',
       name: 'LandlordDashboard',
       component: LandlordDashboard,
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, ownerOnly: true },
     },
 
     {
       path: '/owner-registration',
       name: 'ownerRegistration',
       component: OwnerRegistration,
-      meta: { requiresAuth: true },
     },
 
     {
@@ -99,9 +95,13 @@ router.beforeEach((to) => {
     }
   }
 
+  if (to.meta.ownerOnly && !TokenService.hasRole('owner')) {
+    return '/properties'
+  }
+
   // Prevent logged-in users from returning to login/register
   if (to.meta.guestOnly && loggedIn) {
-    return '/properties'
+    return TokenService.hasRole('owner') ? '/landlord' : '/properties'
   }
 
   return true

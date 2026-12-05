@@ -1,39 +1,11 @@
-export const properties = [
-  {
-    id: 1,
-    name: 'Modern Family House',
-    location: 'Nairobi, Kenya',
-    price: 35000,
-    type: 'House',
-    image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9',
-    description: 'A spacious modern family home with a swimming pool, a large living area and a secure compound.',
-    bedrooms: 4,
-    bathrooms: 3,
-    size: '320 sqm',
-    listedDate: '2026-10-15',
-  },
-  {
-    id: 2,
-    name: 'Residential Plot',
-    location: 'Kitengela, Kenya',
-    price: 2500000,
-    type: 'Land',
-    image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef',
-    description: 'A flat residential plot in a fast-developing area, close to the main road and water.',
-    size: '50 x 100 ft',
-    listedDate: '2026-11-02',
-  },
-  {
-    id: 3,
-    name: 'Luxury Apartment',
-    location: 'Kilimani, Nairobi',
-    price: 45000,
-    type: 'House',
-    image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c',
-    description: 'A stylish apartment with open-plan living, modern finishes and 24-hour security.',
-    bedrooms: 2,
-    bathrooms: 2,
-    size: '140 sqm',
-    listedDate: '2026-09-20',
-  },
-]
+import api from './api'
+
+export async function fetchPublicProperties() {
+  const response = await api.get('/properties')
+  return response.data.data
+}
+
+export async function fetchPublicProperty(id) {
+  const response = await api.get(`/properties/${id}`)
+  return response.data.property
+}

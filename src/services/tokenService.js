@@ -10,6 +10,10 @@ class TokenService {
     localStorage.setItem('user', JSON.stringify(user))
   }
 
+  setAbilities(abilities) {
+    localStorage.setItem('abilities', JSON.stringify(abilities || []))
+  }
+
   getToken() {
     return localStorage.getItem('authToken')
   }

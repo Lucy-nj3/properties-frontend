@@ -1,6 +1,17 @@
 
 <script setup>
 import { RouterView, RouterLink } from 'vue-router'
+
+const isAuthenticated = Boolean(localStorage.getItem('authToken'))
+let currentUser = null
+
+try {
+  currentUser = JSON.parse(localStorage.getItem('user') || 'null')
+} catch {
+  currentUser = null
+}
+
+const isOwner = currentUser?.roles?.includes('owner') || false
 </script>
 
 <template>
@@ -13,8 +24,9 @@ import { RouterView, RouterLink } from 'vue-router'
           <RouterLink to="/">Home</RouterLink>
           <RouterLink to="/about">About</RouterLink>
           <RouterLink to="/properties">Properties</RouterLink>
-          <RouterLink to="/locations">Locations</RouterLink>
-          <RouterLink to="/plots">Plots</RouterLink>
+          <RouterLink to="/owner-registration">Owner registration</RouterLink>
+          <RouterLink v-if="isOwner" to="/landlord">Manage properties</RouterLink>
+          <RouterLink v-else-if="!isAuthenticated" to="/login" class="login-link">Login</RouterLink>
         </nav>
       </header>
 
@@ -60,6 +72,12 @@ nav {
 nav a {
   color: white;
   text-decoration: none;
+}
+
+.login-link {
+  border: 1px solid white;
+  border-radius: 20px;
+  padding: 8px 18px;
 }
 
 main {
